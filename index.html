@@ -1252,7 +1252,6 @@ body[data-theme="chalk"][data-mode="dark"] {
 <body data-theme="flat" data-mode="light">
 <div class="container">
   <div class="header">
-    <div class="header-seal">改</div>
     <div class="header-text">
       <p class="eyebrow">薬局業務リファレンス</p>
       <div class="h1">令和8年 調剤報酬改定：変更まとめ</div>
@@ -2091,8 +2090,7 @@ highlightPoints(document.getElementById("list"));
   var savedMode = 'light';
   try {
     savedTheme = localStorage.getItem('kaitei-theme') || 'flat';
-    savedMode = localStorage.getItem('kaitei-mode') ||
-      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    savedMode = localStorage.getItem('kaitei-mode') || 'light';
   } catch (e) {}
 
   applyTheme(savedTheme);
