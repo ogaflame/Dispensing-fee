@@ -838,7 +838,7 @@ body[data-theme="chalk"] {
 body[data-theme="chalk"] .container {
   max-width: 1080px;
   margin:0 auto;
-  border: 16px solid var(--wood);
+  border: 10px solid var(--wood);
   border-radius: 4px;
   padding: 28px 28px 32px;
   background:
@@ -847,6 +847,13 @@ body[data-theme="chalk"] .container {
     radial-gradient(circle at 40% 80%, rgba(255,255,255,0.02) 0, transparent 2%),
     var(--board);
   box-shadow: 0 24px 50px rgba(0,0,0,0.5);
+}
+
+@media (max-width: 640px){
+  body[data-theme="chalk"] .container{
+    border-width: 4px;
+    padding: 16px 14px 20px;
+  }
 }
 
 body[data-theme="chalk"] .header {
