@@ -1,347 +1,1335 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>疑義解釈資料データベース | 令和８年度診療報酬改定</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>令和8年 調剤報酬改定：変更まとめ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#ffffff;
-    --sidebar-bg:#fafafa;
-    --ink:#1c1c1e;
-    --ink-soft:#767680;
-    --line:#ececec;
-    --accent:#4f5dff;
-    --accent-soft:#f0f1ff;
-    --notice-mark:#fff1a6;
-    /* 区分タグ用の濃淡トーン(同一色相・明度違いの6段階) */
-    --tone1-bg:hsl(233 55% 95%); --tone1-text:hsl(233 55% 32%);
-    --tone2-bg:hsl(233 55% 90%); --tone2-text:hsl(233 55% 28%);
-    --tone3-bg:hsl(233 50% 83%); --tone3-text:hsl(233 55% 24%);
-    --tone4-bg:hsl(233 45% 74%); --tone4-text:hsl(233 60% 18%);
-    --tone5-bg:hsl(233 40% 63%); --tone5-text:#ffffff;
-    --tone6-bg:hsl(233 45% 50%); --tone6-text:#ffffff;
-  }
-  html[data-theme="dark"]{
-    --bg:#121214;
-    --sidebar-bg:#18181b;
-    --ink:#eceef0;
-    --ink-soft:#9a9aa2;
-    --line:#2b2b30;
-    --accent:#8b93ff;
-    --accent-soft:#232345;
-    --notice-mark:#5c4e14;
-    --tone1-bg:hsl(233 30% 22%); --tone1-text:hsl(233 70% 85%);
-    --tone2-bg:hsl(233 32% 27%); --tone2-text:hsl(233 75% 88%);
-    --tone3-bg:hsl(233 34% 33%); --tone3-text:hsl(233 80% 91%);
-    --tone4-bg:hsl(233 38% 40%); --tone4-text:#f3f4ff;
-    --tone5-bg:hsl(233 45% 50%); --tone5-text:#ffffff;
-    --tone6-bg:hsl(233 55% 62%); --tone6-text:#0d0d12;
-  }
-  @media (prefers-color-scheme: dark){
-    html:not([data-theme="light"]){
-      --bg:#121214;
-      --sidebar-bg:#18181b;
-      --ink:#eceef0;
-      --ink-soft:#9a9aa2;
-      --line:#2b2b30;
-      --accent:#8b93ff;
-      --accent-soft:#232345;
-      --notice-mark:#5c4e14;
-      --tone1-bg:hsl(233 30% 22%); --tone1-text:hsl(233 70% 85%);
-      --tone2-bg:hsl(233 32% 27%); --tone2-text:hsl(233 75% 88%);
-      --tone3-bg:hsl(233 34% 33%); --tone3-text:hsl(233 80% 91%);
-      --tone4-bg:hsl(233 38% 40%); --tone4-text:#f3f4ff;
-      --tone5-bg:hsl(233 45% 50%); --tone5-text:#ffffff;
-      --tone6-bg:hsl(233 55% 62%); --tone6-text:#0d0d12;
-    }
-  }
-  *{box-sizing:border-box;}
-  html{background:var(--bg);}
-  body{
-    margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Nunito","Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;
-    line-height:1.65;
-    transition:background .15s ease,color .15s ease;
-  }
-  .layout{display:flex;min-height:100vh;}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin:0;
+  padding: 0 0 60px;
+  transition: background .25s ease, color .25s ease;
+}
+.hidden { display:none !important; }
+.visually-hidden {
+  position:absolute !important;
+  width:1px; height:1px;
+  padding:0; margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
 
-  /* ===== サイドバー ===== */
-  .sidebar{
-    width:230px;flex-shrink:0;
-    background:var(--sidebar-bg);
-    border-right:1px solid var(--line);
-    padding:1.6rem 1.2rem;
-  }
-  .sidebar .brand{font-size:.95rem;font-weight:700;margin:0 0 .15rem;}
-  .sidebar .brand-sub{font-size:.7rem;color:var(--ink-soft);margin:0 0 1.5rem;}
-  .theme-toggle{
-    width:100%;
-    font-size:.72rem;font-weight:600;
-    color:var(--ink-soft);
-    background:transparent;
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:.5rem .7rem;
-    cursor:pointer;
-    font-family:inherit;
-    margin-bottom:1.6rem;
-  }
-  .theme-toggle:hover{border-color:var(--accent);color:var(--accent);}
-  .side-section{margin-bottom:1.4rem;}
-  .side-section .label{
-    font-size:.66rem;color:var(--ink-soft);letter-spacing:.06em;
-    margin:0 0 .6rem;font-weight:700;
-  }
-  .side-list{display:flex;flex-direction:column;gap:.15rem;}
-  .side-item{
-    font-size:.82rem;
-    padding:.4rem .55rem;
-    border-radius:7px;
-    cursor:pointer;
-    color:var(--ink-soft);
-    display:flex;justify-content:space-between;
-  }
-  .side-item:hover{background:var(--line);}
-  .side-item.active{background:var(--accent);color:#fff;}
-  .side-item .n{font-size:.7rem;color:var(--ink-soft);}
-  .dot{
-    display:inline-block;width:7px;height:7px;border-radius:50%;
-    margin-right:.45rem;vertical-align:1px;
-  }
-  .dot.tone-1{background:var(--tone1-bg);border:1px solid var(--line);}
-  .dot.tone-2{background:var(--tone2-bg);border:1px solid var(--line);}
-  .dot.tone-3{background:var(--tone3-bg);}
-  .dot.tone-4{background:var(--tone4-bg);}
-  .dot.tone-5{background:var(--tone5-bg);}
-  .dot.tone-6{background:var(--tone6-bg);}
-  .side-item.active .n{color:#e4e6ff;}
+/* ===================== Shared switcher (colors via active theme vars) ===================== */
+.theme-switcher{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:14px 24px;
+  margin: 4px auto 20px;
+  padding: 12px 16px;
+  max-width: 1040px;
+  border:1px dashed var(--ink-soft);
+  border-radius:10px;
+  opacity:0.92;
+}
+.switcher-group{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.switcher-label{
+  font-size:11px; font-weight:700; letter-spacing:.05em;
+  color:var(--ink-soft); white-space:nowrap;
+}
+.theme-buttons{ display:flex; gap:6px; flex-wrap:wrap; }
+.theme-btn{
+  border:1.5px solid var(--ink-soft);
+  background:transparent;
+  color:var(--ink);
+  padding:7px 15px;
+  border-radius:999px;
+  font-size:12.5px;
+  font-family:inherit;
+  font-weight:600;
+  cursor:pointer;
+  transition: all .15s ease;
+  opacity:0.75;
+}
+.theme-btn:hover{ opacity:1; }
+.theme-btn.active{
+  opacity:1;
+  background:var(--ink);
+  color:var(--bg);
+  border-color:var(--ink);
+}
+.mode-switch{
+  display:flex; align-items:center; gap:8px;
+  border:1.5px solid var(--ink-soft);
+  background:transparent;
+  padding:5px 12px 5px 5px;
+  border-radius:999px;
+  cursor:pointer;
+  font-family:inherit;
+}
+.mode-switch-track{
+  width:34px; height:19px;
+  border-radius:999px;
+  background:var(--ink-soft);
+  position:relative;
+  transition: background .2s ease;
+}
+.mode-switch-thumb{
+  position:absolute;
+  top:2px; left:2px;
+  width:15px; height:15px;
+  border-radius:50%;
+  background:var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px;
+  transition: left .2s ease;
+}
+.mode-switch[aria-checked="true"] .mode-switch-track{ background:var(--ink); }
+.mode-switch[aria-checked="true"] .mode-switch-thumb{ left:17px; }
+.mode-switch-text{ font-size:12px; font-weight:600; color:var(--ink); }
 
-  /* ===== メイン ===== */
-  .content{flex:1;padding:2.2rem 2.4rem 4rem;max-width:760px;}
-  .notice{
-    font-size:.76rem;color:var(--ink-soft);
-    border-left:2px solid var(--line);
-    padding-left:.9rem;
-    margin-bottom:1.8rem;
-    line-height:1.7;
-  }
-  .search-wrap{position:relative;margin-bottom:1.4rem;}
-  .search-wrap input[type=text]{
-    width:100%;
-    border:none;
-    border-bottom:2px solid var(--ink);
-    padding:.7rem 0;
-    font-size:1.1rem;
-    font-family:inherit;
-    background:transparent;
-    color:var(--ink);
-  }
-  .search-wrap input[type=text]:focus{outline:none;border-color:var(--accent);}
-  .search-wrap input[type=text]::placeholder{color:var(--ink-soft);opacity:.6;}
-  .status{font-size:.74rem;color:var(--ink-soft);margin-bottom:1.5rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);}
-  .entry{padding:1.3rem 0;border-bottom:1px solid var(--line);}
-  .entry .meta{display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem;flex-wrap:wrap;}
-  .chip{font-size:.68rem;font-weight:600;padding:.12rem .5rem;border-radius:5px;}
-  /* 号数は分類情報ではないため、色を持たせずニュートラルに */
-  .chip.sono{background:var(--line);color:var(--ink-soft);}
-  /* 区分は同一色相・濃淡6段階のトーンで表現 */
-  .chip.cat.tone-1{background:var(--tone1-bg);color:var(--tone1-text);}
-  .chip.cat.tone-2{background:var(--tone2-bg);color:var(--tone2-text);}
-  .chip.cat.tone-3{background:var(--tone3-bg);color:var(--tone3-text);}
-  .chip.cat.tone-4{background:var(--tone4-bg);color:var(--tone4-text);}
-  .chip.cat.tone-5{background:var(--tone5-bg);color:var(--tone5-text);}
-  .chip.cat.tone-6{background:var(--tone6-bg);color:var(--tone6-text);}
-  .entry .topic{font-size:.76rem;color:var(--ink-soft);}
-  .entry .q{font-size:.98rem;font-weight:600;margin:0 0 .5rem;}
-  .entry .a{font-size:.92rem;color:var(--ink);margin:0;}
-  .entry .a::before{content:"— ";color:var(--ink-soft);}
-  .entry a.src{
-    display:inline-block;margin-top:.6rem;font-size:.76rem;color:var(--accent);text-decoration:none;
-  }
-  .entry a.src:hover{text-decoration:underline;}
-  mark{background:var(--notice-mark);color:var(--ink);padding:0 .1em;}
-  .empty{padding:4rem 0;text-align:center;color:var(--ink-soft);}
+/* ===================== MATERIAL theme ===================== */
+body[data-theme="material"] {
+  --bg:          #fef7ff;
+  --surface:     #ffffff;
+  --surface-var: #e7e0ec;
+  --ink:         #1d1b20;
+  --ink-soft:    #49454f;
+  --line:        #cac4d0;
+  --primary:     #6750a4;
+  --primary-container: #eaddff;
+  --on-primary-container: #21005d;
+  --new:         #146c2e;
+  --new-bg:      #c6f0d0;
+  --chg:         #8c4a00;
+  --chg-bg:      #ffddb3;
+}
+body[data-theme="material"] {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Nunito", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+body[data-theme="material"] .page { max-width: 760px; margin:0 auto; padding: 0 20px; }
 
-  /* ===== スマートフォン向け ===== */
-  @media (max-width: 768px){
-    body{font-size:15px;}
-    .layout{flex-direction:column;min-height:auto;}
-    .sidebar{
-      width:100%;
-      position:sticky;top:0;z-index:10;
-      padding:.9rem .9rem;
-      box-shadow:0 1px 0 var(--line);
-    }
-    .sidebar .brand-sub{margin-bottom:.8rem;}
-    .theme-toggle{width:auto;margin-bottom:.8rem;}
-    .side-section{margin-bottom:.7rem;}
-    .side-list{
-      flex-direction:row;
-      overflow-x:auto;
-      -webkit-overflow-scrolling:touch;
-      gap:.4rem;
-      padding-bottom:.1rem;
-    }
-    .side-item{
-      flex-shrink:0;white-space:nowrap;
-      border:1px solid var(--line);
-    }
-    .content{padding:1.1rem .9rem 2.5rem;max-width:100%;}
-    .search-wrap input[type=text]{font-size:16px;}
-    .notice{font-size:.72rem;}
-  }
+body[data-theme="material"] .header {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  padding: 28px 0 10px;
+}
+body[data-theme="material"] .eyebrow {
+  margin:0 0 4px;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.08em;
+  color: var(--primary);
+  text-transform:uppercase;
+}
+body[data-theme="material"] .h1 {
+  font-size: clamp(22px, 4.5vw, 30px);
+  font-weight: 500;
+  margin: 0 0 8px;
+  line-height:1.3;
+}
+body[data-theme="material"] .sub {
+  margin:0;
+  font-size: 13.5px;
+  line-height:1.7;
+  color: var(--ink-soft);
+  max-width: 54ch;
+}
+body[data-theme="material"] .legend { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+body[data-theme="material"] .legend-item {
+  display:flex; align-items:center; gap:6px;
+  font-size:12.5px; font-weight:600;
+  border:1px solid var(--line);
+  padding:5px 12px 5px 6px;
+  border-radius:999px;
+}
+body[data-theme="material"] .legend-dot {
+  width:19px; height:19px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:700; color:#fff;
+}
+body[data-theme="material"] .legend-item.new { color:var(--new); }
+body[data-theme="material"] .legend-item.chg { color:var(--chg); }
+body[data-theme="material"] .legend-item.new .legend-dot { background:var(--new); }
+body[data-theme="material"] .legend-item.chg .legend-dot { background:var(--chg); }
+body[data-theme="material"] .header-icon-btn {
+  flex:none;
+  width:44px; height:44px;
+  border-radius:50%;
+  border:none;
+  background: var(--surface-var);
+  color: var(--ink);
+  font-size:17px;
+  cursor:pointer;
+}
+
+body[data-theme="material"] .controls { margin: 8px 0 0; }
+body[data-theme="material"] .search-field {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background: var(--surface-var);
+  border-radius: 28px;
+  padding: 12px 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+body[data-theme="material"] .search-icon { font-size:15px; opacity:.65; }
+body[data-theme="material"] .search-field input {
+  flex:1; border:none; background:transparent; outline:none;
+  font-size:15px; font-family:inherit; color: var(--ink);
+}
+body[data-theme="material"] .search-field input::placeholder { color: var(--ink-soft); }
+
+body[data-theme="material"] .filter-row {
+  display:flex; gap:8px; flex-wrap:wrap;
+  margin-bottom: 12px;
+}
+body[data-theme="material"] .filter-btn {
+  flex:none;
+  border:1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight:500;
+  font-family:inherit;
+  cursor:pointer;
+  white-space:nowrap;
+  transition: background .15s ease, border-color .15s ease;
+}
+body[data-theme="material"] .filter-btn.active {
+  background: var(--primary-container);
+  border-color: transparent;
+  color: var(--on-primary-container);
+  font-weight:700;
+}
+
+body[data-theme="material"] #resultInfo { font-size:12.5px; color: var(--ink-soft); margin: 4px 0 14px 2px; }
+
+body[data-theme="material"] #list { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+@media (max-width: 720px) { body[data-theme="material"] #list { grid-template-columns: 1fr; } }
+
+body[data-theme="material"] .card {
+  position:relative;
+  border: none;
+  border-radius: 24px;
+  padding: 18px 20px 17px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 1px 6px rgba(0,0,0,0.06);
+}
+body[data-theme="material"] .stamp {
+  position:absolute; top:14px; right:16px;
+  border-radius: 8px; font-size:10.5px; font-weight:700; color:#fff; padding:3px 9px;
+}
+body[data-theme="material"] .stamp-new { background: var(--new); }
+body[data-theme="material"] .stamp-change { background: var(--chg); }
+body[data-theme="material"] .row-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding-right: 46px; }
+body[data-theme="material"] .title { font-size: 15.5px; font-weight: 500; margin:0; line-height:1.5; }
+body[data-theme="material"] .id { display:none; }
+body[data-theme="material"] .badges { margin-top:10px; display:flex; gap:6px; flex-wrap:wrap; }
+body[data-theme="material"] .badge {
+  font-size:11.5px; padding:5px 12px; border-radius:8px;
+  background: var(--primary-container); color: var(--on-primary-container); font-weight:600;
+}
+body[data-theme="material"] .tags { margin-top:9px; display:flex; gap:6px; flex-wrap:wrap; }
+body[data-theme="material"] .tag {
+  font-size:11px; padding:4px 11px; border-radius:999px;
+  border:1px solid var(--line); background:transparent; color: var(--ink-soft); font-weight:600;
+}
+body[data-theme="material"] .tag.new { background: var(--new-bg); color: var(--new); border-color:transparent; }
+body[data-theme="material"] .tag.change { background: var(--chg-bg); color: var(--chg); border-color:transparent; }
+body[data-theme="material"] .tag.target { background: var(--primary-container); color: var(--on-primary-container); border-color:transparent; }
+
+body[data-theme="material"] details { margin-top: 14px; }
+body[data-theme="material"] summary {
+  cursor:pointer; font-weight:700; font-size:12px; color: var(--primary);
+  list-style:none; letter-spacing:.04em; text-transform:uppercase;
+}
+body[data-theme="material"] summary::-webkit-details-marker { display:none; }
+body[data-theme="material"] summary::before { content:"＋ "; }
+body[data-theme="material"] details[open] summary::before { content:"－ "; }
+body[data-theme="material"] .detail { padding-top:10px; }
+body[data-theme="material"] .detail-text { margin-top:2px; line-height:1.75; font-size:13.5px; text-transform:none; }
+body[data-theme="material"] .muted { color: var(--ink-soft); }
+body[data-theme="material"] .detail-list { list-style:none; margin: 8px 0 0 0; padding-left:1.1em; line-height:1.75; font-size:13.5px; }
+body[data-theme="material"] .detail-list li { margin-bottom:4px; position:relative; }
+body[data-theme="material"] .detail-list li::before {
+  content:""; position:absolute; left:-1em; top:9px; width:5px; height:5px; border-radius:50%; background: var(--primary);
+}
+body[data-theme="material"] .detail-sep { border:0; border-top:1px solid var(--line); margin:12px 0; }
+body[data-theme="material"] .refs { margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
+body[data-theme="material"] .refs-title { font-weight:700; font-size:10.5px; color: var(--ink-soft); margin-bottom:6px; letter-spacing:.06em; text-transform:uppercase; }
+body[data-theme="material"] .refs ul { margin:0; padding-left:0; list-style:none; }
+body[data-theme="material"] .refs a { color: var(--primary); text-decoration:none; font-size:13px; font-weight:600; }
+body[data-theme="material"] .refs a:hover { text-decoration:underline; }
+body[data-theme="material"] .small { font-size:12px; color: var(--ink-soft); }
+body[data-theme="material"] .no-results {
+  grid-column: 1 / -1; border:1px solid var(--line); border-radius: 24px; padding:24px;
+  color: var(--ink-soft); background: var(--surface); font-size:13.5px; text-align:center;
+}
+body[data-theme="material"] .fee-list { list-style:none; margin:10px 0 0 0; padding-left:0; }
+body[data-theme="material"] .fee-list > li { margin-bottom:9px; }
+body[data-theme="material"] .fee-title { font-weight:600; font-size:13.5px; margin-bottom:0; line-height:1.7; }
+body[data-theme="material"] .pt { font-weight:700; color: var(--primary); font-variant-numeric: tabular-nums; }
+
+/* ===================== APPLE theme ===================== */
+body[data-theme="apple"] {
+  --bg:        #f2f2f7;
+  --card:      #ffffff;
+  --ink:       #1c1c1e;
+  --ink-soft:  #6e6e73;
+  --line:      #e5e5ea;
+  --blue:      #007aff;
+  --new:       #34c759;
+  --new-bg:    #e5f9ea;
+  --chg:       #ff9500;
+  --chg-bg:    #fff2e0;
+}
+body[data-theme="apple"] {
+  background:var(--bg);
+  color:var(--ink);
+  font-family: "Nunito", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body[data-theme="apple"] .page { max-width: 680px; margin: 0 auto; padding: 0 20px; }
+
+body[data-theme="apple"] .header {
+  position: sticky;
+  top:0;
+  z-index:5;
+  margin: 0 -20px;
+  padding: 10px 20px 14px;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border-bottom: 1px solid var(--line);
+  display:block;
+}
+body[data-theme="apple"] .header-icon-btn {
+  float:right;
+  border:none;
+  background: var(--line);
+  color:var(--ink);
+  width:34px; height:34px;
+  border-radius:50%;
+  font-size:15px;
+  cursor:pointer;
+  margin-top:2px;
+}
+body[data-theme="apple"] .eyebrow {
+  margin:0 0 2px;
+  font-size:12px; font-weight:600; letter-spacing:.02em;
+  color:var(--blue); text-transform:uppercase;
+}
+body[data-theme="apple"] .h1 {
+  font-size: clamp(24px, 6vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 2px 0 6px;
+  line-height:1.15;
+}
+body[data-theme="apple"] .sub { margin:0; font-size:13.5px; line-height:1.6; color:var(--ink-soft); }
+body[data-theme="apple"] .legend { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+body[data-theme="apple"] .legend-item {
+  display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600;
+  background: var(--card); padding: 5px 12px 5px 6px; border-radius:999px;
+}
+body[data-theme="apple"] .legend-dot {
+  width:18px; height:18px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:700; color:#fff;
+}
+body[data-theme="apple"] .legend-item.new { color:var(--new); }
+body[data-theme="apple"] .legend-item.chg { color:var(--chg); }
+body[data-theme="apple"] .legend-item.new .legend-dot { background:var(--new); }
+body[data-theme="apple"] .legend-item.chg .legend-dot { background:var(--chg); }
+
+body[data-theme="apple"] .controls { padding-top: 16px; }
+body[data-theme="apple"] .search-field {
+  display:flex; align-items:center; gap:8px;
+  background: var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 14px;
+}
+body[data-theme="apple"] .search-icon { font-size:14px; opacity:.6; }
+body[data-theme="apple"] .search-field input {
+  flex:1; border:none; background:transparent; outline:none;
+  font-size:16px; font-family:inherit; color:var(--ink);
+}
+body[data-theme="apple"] .search-field input::placeholder { color:var(--ink-soft); }
+
+body[data-theme="apple"] #kindFilter.filter-row {
+  display:flex; background: var(--line); border-radius:9px; padding:2px; margin-bottom: 10px; gap:0;
+}
+body[data-theme="apple"] #kindFilter .filter-btn {
+  flex:1; border:none; background:transparent; padding:7px 4px;
+  font-size:13px; font-weight:600; font-family:inherit; color:var(--ink);
+  border-radius:7px; cursor:pointer; transition: background .15s ease, box-shadow .15s ease;
+}
+body[data-theme="apple"] #kindFilter .filter-btn.active {
+  background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+body[data-theme="apple"] #targetFilter.filter-row {
+  display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom: 16px; flex-wrap:nowrap;
+}
+body[data-theme="apple"] #targetFilter .filter-btn {
+  flex:none; border:1.5px solid var(--line); background:transparent; color:var(--ink);
+  padding:6px 14px; border-radius:999px; font-size:12.5px; font-weight:600; font-family:inherit;
+  cursor:pointer; white-space:nowrap;
+}
+body[data-theme="apple"] #targetFilter .filter-btn.active {
+  background: var(--blue); border-color: var(--blue); color:#fff;
+}
+
+body[data-theme="apple"] #resultInfo { font-size:12px; color:var(--ink-soft); margin: 0 0 10px 2px; }
+
+body[data-theme="apple"] #list {
+  display:block; background: var(--card); border-radius: 14px; overflow:hidden;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+body[data-theme="apple"] .card {
+  position:relative; border:none; border-bottom: 1px solid var(--line);
+  padding: 13px 16px 13px; background:transparent; border-radius:0;
+}
+body[data-theme="apple"] .card:last-of-type { border-bottom:none; }
+body[data-theme="apple"] .stamp { display:none; }
+body[data-theme="apple"] .row-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+body[data-theme="apple"] .title { font-size: 15px; font-weight: 600; margin:0; line-height:1.45; }
+body[data-theme="apple"] .id { display:none; }
+body[data-theme="apple"] .badges { margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; }
+body[data-theme="apple"] .badge {
+  font-size:11.5px; padding:4px 10px; border-radius:999px;
+  background: rgba(0,122,255,0.1); color: var(--blue); font-weight:600;
+}
+body[data-theme="apple"] .tags { margin-top:7px; display:flex; gap:6px; flex-wrap:wrap; }
+body[data-theme="apple"] .tag {
+  font-size:11px; padding:3px 9px; border-radius:999px;
+  background: rgba(118,118,128,0.14); color: var(--ink-soft); font-weight:600;
+}
+body[data-theme="apple"] .tag.new { background: var(--new-bg); color:var(--new); }
+body[data-theme="apple"] .tag.change { background: var(--chg-bg); color:var(--chg); }
+body[data-theme="apple"] .tag.target { background: rgba(0,122,255,0.1); color: var(--blue); }
+
+body[data-theme="apple"] details { margin-top: 10px; }
+body[data-theme="apple"] summary {
+  cursor:pointer; font-weight:600; font-size:12.5px; color: var(--blue); list-style:none;
+}
+body[data-theme="apple"] summary::-webkit-details-marker { display:none; }
+body[data-theme="apple"] summary::after { content:" ›"; font-weight:700; }
+body[data-theme="apple"] details[open] summary::after { content:" ‹"; }
+body[data-theme="apple"] .detail { padding-top: 10px; }
+body[data-theme="apple"] .detail-text { margin-top: 2px; line-height: 1.75; font-size:13.5px; }
+body[data-theme="apple"] .muted { color: var(--ink-soft); }
+body[data-theme="apple"] .detail-list { list-style:none; margin: 8px 0 0 0; padding-left: 1.1em; line-height:1.75; font-size:13.5px; }
+body[data-theme="apple"] .detail-list li { margin-bottom:4px; position:relative; }
+body[data-theme="apple"] .detail-list li::before {
+  content:""; position:absolute; left:-1em; top:9px; width:5px; height:5px; border-radius:50%; background: var(--blue);
+}
+body[data-theme="apple"] .detail-sep { border:0; border-top:1px solid var(--line); margin:12px 0; }
+body[data-theme="apple"] .refs { margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
+body[data-theme="apple"] .refs-title { font-weight:600; font-size:11px; color:var(--ink-soft); margin-bottom:6px; }
+body[data-theme="apple"] .refs ul { margin:0; padding-left:0; list-style:none; }
+body[data-theme="apple"] .refs a { color:var(--blue); text-decoration:none; font-size:13px; font-weight:600; }
+body[data-theme="apple"] .refs a:hover { text-decoration:underline; }
+body[data-theme="apple"] .small { font-size:12px; color:var(--ink-soft); }
+body[data-theme="apple"] .no-results { padding: 24px; color: var(--ink-soft); font-size:13.5px; text-align:center; }
+body[data-theme="apple"] .fee-list { list-style:none; margin:10px 0 0 0; padding-left:0; }
+body[data-theme="apple"] .fee-list > li { margin-bottom:9px; }
+body[data-theme="apple"] .fee-title { font-weight:600; font-size:13.5px; margin-bottom:0; line-height:1.7; }
+body[data-theme="apple"] .pt { font-weight:700; color:var(--blue); font-variant-numeric: tabular-nums; }
+
+/* ===================== DARK MODE OVERRIDES ===================== */
+body[data-theme="material"][data-mode="dark"] {
+  --bg:          #141218;
+  --surface:     #211f26;
+  --surface-var: #322f37;
+  --ink:         #e6e0e9;
+  --ink-soft:    #cac4d0;
+  --line:        #49454f;
+  --primary:     #d0bcff;
+  --primary-container: #4f378b;
+  --on-primary-container: #eaddff;
+  --new-bg:      #0f3d20;
+  --chg-bg:      #4a2e00;
+}
+
+body[data-theme="apple"][data-mode="dark"] {
+  --bg:        #000000;
+  --card:      #1c1c1e;
+  --ink:       #f2f2f7;
+  --ink-soft:  #98989d;
+  --line:      #38383a;
+  --blue:      #0a84ff;
+  --new:       #30d158;
+  --new-bg:    #0f2e18;
+  --chg:       #ff9f0a;
+  --chg-bg:    #3a2600;
+}
+body[data-theme="apple"][data-mode="dark"] #kindFilter.filter-row { background: var(--line); }
+body[data-theme="apple"][data-mode="dark"] .badge { background: rgba(10,132,255,0.18); }
+body[data-theme="apple"][data-mode="dark"] .tag { background: rgba(118,118,128,0.24); }
+body[data-theme="apple"][data-mode="dark"] .tag.target { background: rgba(10,132,255,0.18); }
 </style>
 </head>
-<body>
-<div class="layout">
-  <div class="sidebar">
-    <p class="brand">疑義解釈資料データベース</p>
-    <p class="brand-sub">令和８年度診療報酬改定</p>
-    <button class="theme-toggle" id="themeToggle" type="button">ダークモード</button>
-    <div class="side-section">
-      <p class="label">疑義解釈資料の送付について</p>
-      <div class="side-list" id="sonoList"></div>
-    </div>
-    <div class="side-section">
-      <p class="label">区分</p>
-      <div class="side-list" id="catList"></div>
+<body data-theme="material" data-mode="light">
+<div class="theme-switcher">
+  <div class="switcher-group">
+    <span class="switcher-label">デザイン</span>
+    <div class="theme-buttons">
+      <button type="button" class="theme-btn active" data-theme-choice="material">Material</button>
+      <button type="button" class="theme-btn" data-theme-choice="apple">Apple</button>
     </div>
   </div>
-
-  <div class="content">
-    <p class="notice">
-      社内向けの非公式な検索補助ツールです。内容は自動処理により構造化しているため、誤りを含む可能性があります。実務上の判断は、必ずリンク先の原文PDFをご確認ください。
-    </p>
-
-    <div class="search-wrap">
-      <input type="text" id="q" placeholder="キーワードで検索">
-    </div>
-
-    <p class="status" id="status"></p>
-    <div id="results"></div>
+  <div class="switcher-group mode-group">
+    <span class="switcher-label">表示モード</span>
+    <button type="button" class="mode-switch" id="modeToggle" role="switch" aria-checked="false">
+      <span class="mode-switch-track"><span class="mode-switch-thumb"><span class="mode-switch-icon">☀️</span></span></span>
+      <span class="mode-switch-text">ライト</span>
+    </button>
   </div>
 </div>
 
-<script>
-let ALL=[], activeSono=null, activeCat=null;
-function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function hl(text,terms){
-  let t=esc(text);
-  terms.forEach(term=>{
-    if(!term) return;
-    const re=new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
-    t=t.replace(re,m=>`<mark>${m}</mark>`);
-  });
-  return t;
-}
-const ZEN_TO_HAN=str=>str.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
-
-// 区分名 → トーン番号(1〜6)への固定割り当て。
-// 新しい区分が増えた場合は、ここに追記するか、末尾のフォールバックでハッシュ割り当てされる。
-const CATEGORY_TONE={
-  "医科":1,
-  "歯科":2,
-  "調剤":3,
-  "訪問看護":4,
-  "DPC":5,
-  "看護職員処遇改善・ベースアップ評価料":6,
-};
-function toneFor(category){
-  if(CATEGORY_TONE[category]) return CATEGORY_TONE[category];
-  // 未登録の区分名は、文字列から安定したハッシュ値を作って1〜6に割り当てる
-  let h=0;
-  for(let i=0;i<category.length;i++){ h=(h*31+category.charCodeAt(i))>>>0; }
-  return (h%6)+1;
-}
-
-function render(){
-  const qv=document.getElementById('q').value.trim();
-  const terms=qv.split(/\s+/).filter(Boolean);
-  const filtered=ALL.filter(r=>{
-    if(activeSono!==null&&r.sono!==activeSono) return false;
-    if(activeCat!==null&&r.category!==activeCat) return false;
-    if(!terms.length) return true;
-    const hay=(r.topic||'')+' '+r.question+' '+r.answer;
-    return terms.every(t=>hay.toLowerCase().includes(t.toLowerCase()));
-  });
-  document.getElementById('status').textContent=`${filtered.length} 件 / 全 ${ALL.length} 件`;
-  const c=document.getElementById('results');
-  if(!filtered.length){c.innerHTML='<div class="empty">該当する結果がありません。</div>';return;}
-  c.innerHTML=filtered.map(r=>`
-    <div class="entry">
-      <div class="meta">
-        <span class="chip sono">その${ZEN_TO_HAN(r.sono)}</span>
-        <span class="chip cat tone-${toneFor(r.category)}">${esc(r.category)}</span>
-        ${r.topic?`<span class="topic">${esc(r.topic)}</span>`:''}
+<div class="page">
+  <div class="header">
+    <div class="header-text">
+      <p class="eyebrow">薬局業務リファレンス</p>
+      <div class="h1">令和8年 調剤報酬改定：変更まとめ</div>
+      <div class="sub">【】の見出しはカード上部に表示され、詳細を開かなくても変更のポイントが分かります。</div>
+      <div class="legend">
+        <span class="legend-item new"><span class="legend-dot">新</span>新設される項目</span>
+        <span class="legend-item chg"><span class="legend-dot">改</span>要件が変わる項目</span>
       </div>
-      <p class="q">${hl(r.question,terms)}</p>
-      <p class="a">${hl(r.answer,terms)}</p>
-      ${r.source_url?`<a class="src" href="${r.source_url}${r.page?('#page='+r.page):''}" target="_blank">原文PDFを開く</a>`:''}
     </div>
-  `).join('');
-}
-function buildFacets(){
-  const sonos=[...new Set(ALL.map(r=>r.sono))].sort((a,b)=>parseInt(ZEN_TO_HAN(a),10)-parseInt(ZEN_TO_HAN(b),10));
-  const cats=[...new Set(ALL.map(r=>r.category))];
+  </div>
 
-  const sl=document.getElementById('sonoList');
-  const allSono=document.createElement('div');
-  allSono.className='side-item active';
-  allSono.innerHTML=`<span>すべて</span><span class="n">${ALL.length}</span>`;
-  allSono.onclick=()=>{activeSono=null;[...sl.children].forEach(x=>x.classList.remove('active'));allSono.classList.add('active');render();};
-  sl.appendChild(allSono);
-  sonos.forEach(v=>{
-    const cnt=ALL.filter(r=>r.sono===v).length;
-    const it=document.createElement('div');it.className='side-item';
-    it.innerHTML=`<span>その${ZEN_TO_HAN(v)}</span><span class="n">${cnt}</span>`;
-    it.onclick=()=>{activeSono=v;[...sl.children].forEach(x=>x.classList.remove('active'));it.classList.add('active');render();};
-    sl.appendChild(it);
+  <div class="controls">
+    <div class="search-field">
+      <span class="search-icon">🔍</span>
+      <input id="q" type="search" placeholder="検索（例：在宅、残薬、無菌、吸入）" />
+    </div>
+
+    <div class="filter-row" id="kindFilter">
+      <button type="button" class="filter-btn active" data-val="">すべて</button>
+      <button type="button" class="filter-btn" data-val="new">新設</button>
+      <button type="button" class="filter-btn" data-val="change">要件変更</button>
+    </div>
+    <select id="fKind" class="visually-hidden" aria-hidden="true" tabindex="-1">
+      <option value="">すべて</option>
+      <option value="new">新設</option>
+      <option value="change">要件変更</option>
+    </select>
+
+    <div class="filter-row" id="targetFilter">
+      <button type="button" class="filter-btn active" data-val="">対象：すべて</button>
+      <button type="button" class="filter-btn" data-val="全体">全体</button>
+      <button type="button" class="filter-btn" data-val="外来">外来</button>
+      <button type="button" class="filter-btn" data-val="在宅">在宅</button>
+    </div>
+    <select id="fTarget" class="visually-hidden" aria-hidden="true" tabindex="-1">
+      <option value="">すべて</option>
+      <option value="全体">全体</option>
+      <option value="外来">外来</option>
+      <option value="在宅">在宅</option>
+    </select>
+  </div>
+
+  <div id="resultInfo"></div>
+
+  <div id="list">
+
+    <div class="card change" data-kind="change" data-target="全体" data-title="調剤管理料" data-id="A01">
+      <div class="row-top">
+        <div>
+          <div class="title">調剤管理料</div>
+          <div class="badges"><span class="badge">区分の簡素化（日数倍数制の完全廃止）</span></div>
+          <div class="tags">
+            <span class="tag change">要件変更</span>
+            <span class="tag target">全体</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【区分の簡素化】</li>
+            <li>区分変更：内服薬区分が、現行の4区分（7日以下～29日以上）から、「長期処方（28日分以上）」と「それ以外（27日分以下）」の2区分に集約。</li>
+            <li>廃止項目：「調剤管理加算」は廃止される。</li>
+            <li>イ　28日分以上の場合　60点</li>
+            <li>ロ　27日分以下の場合　10点</li>
+          </ul>
+          <div class="refs" data-id="A01">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card change" data-kind="change" data-target="全体" data-title="服薬管理指導料" data-id="A02">
+      <div class="row-top">
+        <div>
+          <div class="title">服薬管理指導料</div>
+          <div class="badges"><span class="badge">かかりつけ機能の統合</span></div>
+          <div class="tags">
+            <span class="tag change">要件変更</span>
+            <span class="tag target">全体</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <div class="detail-text">
+            【かかりつけ機能の統合】区分追加：「かかりつけ薬剤師指導料」が服薬管理指導料に統合され、
+            「かかりつけ薬剤師が行った場合」の区分（点数は未定）が設定される。オンライン：在宅患者（通院困難者）に対する
+            オンライン服薬指導の要件が見直される。
+          </div>
+          <hr class="detail-sep">
+          <ul class="fee-list">
+            <li>
+              <div class="fee-title">１　原則３月以内に再度処方箋を持参した患者に対して行った場合
+              <ul class="detail-list">
+                <li>イ　かかりつけ薬剤師の場合　45点</li>
+                <li>ロ　イ以外の場合　45点</li>
+              </ul>
+            </li>
+            <li>
+              <div class="fee-title">２　1の患者以外の患者に対して行った場合
+ 　　　　　　<ul class="detail-list">
+                <li>イ　かかりつけ薬剤師の場合　59点</li>
+                <li>ロ　イ以外の場合　59点</li>
+
+          </ul>
+          <div class="refs" data-id="A02">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card new" data-kind="new" data-target="全体" data-title="調剤物価対応料" data-id="A03">
+      <div class="row-top">
+        <div>
+          <div class="title">調剤物価対応料 1点</div>
+          <div class="badges"><span class="badge">物価高騰対応</span></div>
+          <div class="tags">
+            <span class="tag new">新設</span>
+            <span class="tag target">全体</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【物価高騰対応】</li>
+            <li>処方箋受付時に、3月に1回に限り算定</li>
+            <li>令和9年6月以降は点数が引き上げ（2倍になる）予定。</li>
+          </ul>
+          <div class="refs" data-id="A03">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card new" data-kind="new" data-target="全体" data-title="電子的調剤情報連携体制整備加算" data-id="A04">
+      <div class="row-top">
+        <div>
+          <div class="title">電子的調剤情報連携体制整備加算　8点</div>
+          <div class="badges"><span class="badge">医療DX・電子処方箋対応</span></div>
+          <div class="tags">
+            <span class="tag new">新設</span>
+            <span class="tag target">全体</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【医療DX・電子処方箋対応】</li>
+            <li>現行の「医療DX推進体制整備加算」からの変更。月１回に限り算定。算定する月の3月前の件数ベースでの利用率が30％以上であることが要件</li>
+          </ul>
+          <div class="refs" data-id="A04">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card new" data-kind="new" data-target="全体" data-title="地域支援・医薬品供給対応体制加算" data-id="A05">
+      <div class="row-top">
+        <div>
+          <div class="title">地域支援・医薬品供給対応体制加算</div>
+          <div class="badges"><span class="badge">供給拠点機能の評価</span></div>
+          <div class="tags">
+            <span class="tag new">新設</span>
+            <span class="tag target">全体</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【供給拠点機能の評価】</li>
+            <li>現行の「地域支援体制加算」を改組。特に「加算1」等は医薬品の安定供給（他店への分譲実績、備蓄等）や後発医薬品の使用割合等を要件とする。</li>
+          </ul>
+          <div class="refs" data-id="A05">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card new" data-kind="new" data-target="外来" data-title="調剤時残薬調整加算" data-id="A06">
+      <div class="row-top">
+        <div>
+          <div class="title">調剤時残薬調整加算</div>
+          <div class="badges"><span class="badge">残薬調整の成果評価</span></div>
+          <div class="tags">
+            <span class="tag new">新設</span>
+            <span class="tag target">外来</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【残薬調整の成果評価】</li>
+            <li>飲み残し（残薬）が確認された患者に対し、医師の指示の下、実際に7日分以上（理由があれば6日分以下も可）の処方日数を減らした場合に算定。</li>
+            <li>＜区分＞</li>
+            <li>イ　在宅患者（処方箋交付前に医師と相談・反映）50点</li>
+            <li>ロ　在宅患者（処方箋交付後に調整）50点</li>
+            <li>ハ　かかりつけ薬剤師が対応　50点</li>
+            <li>ニ　その他（一般）　30点</li>
+          </ul>
+          <div class="refs" data-id="A06">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card new" data-kind="new" data-target="外来" data-title="薬学的有害事象等防止加算" data-id="A07">
+      <div class="row-top">
+        <div>
+          <div class="title">薬学的有害事象等防止加算</div>
+          <div class="badges"><span class="badge">副作用・重複防止の成果評価</span></div>
+          <div class="tags">
+            <span class="tag new">新設</span>
+            <span class="tag target">外来</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【副作用・重複防止の成果評価】</li>
+            <li>重複投薬・相互作用等の防止目的で疑義照会を行い、その結果、実際に処方が変更された場合に算定（残薬調整は除く）。</li>
+            <li>＜区分＞</li>
+            <li>イ　在宅患者（処方箋交付前に医師と相談・反映）50点</li>
+            <li>ロ　在宅患者（処方箋交付後に疑義照会・変更）50点</li>
+            <li>ハ　かかりつけ薬剤師が対応　50点</li>
+            <li>ニ　その他（一般）30点</li>
+          </ul>
+          <div class="refs" data-id="A07">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card change" data-kind="change" data-target="外来" data-title="特定薬剤管理指導加算３" data-id="A08">
+      <div class="row-top">
+        <div>
+          <div class="title">特定薬剤管理指導加算３のロ　10点</div>
+          <div class="badges"><span class="badge">対象の拡大（バイオシミラー）</span></div>
+          <div class="tags">
+            <span class="tag change">要件変更</span>
+            <span class="tag target">外来</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【対象の拡大（バイオシミラー）】</li>
+            <li>対象拡大：選定療養対象薬の説明に加え、一般名処方等に基づき「バイオ後続品（バイオシミラー）」を選択しようとする患者への説明・指導を行った場合が追加。</li>
+          </ul>
+          <div class="refs" data-id="A08">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card change" data-kind="change" data-target="外来" data-title="服用薬剤調整支援料２" data-id="A09">
+      <div class="row-top">
+        <div>
+          <div class="title">服用薬剤調整支援料２　1,000点</div>
+          <div class="badges"><span class="badge">かかりつけ機能への限定</span></div>
+          <div class="tags">
+            <span class="tag change">要件変更</span>
+            <span class="tag target">外来</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【かかりつけ機能への限定】</li>
+            <li>要件変更：重複投薬等の解消提案について、「かかりつけ薬剤師」が実施した場合に限定。令和9年6月1日から適用</li>
+          </ul>
+
+          <p class="detail-text"><strong>具体的に必要な実施事項について</strong></p>
+
+          <ul class="detail-list">
+            <li>ア　患者又はその家族等からの主観的情報の聴取</li>
+            <li>イ　検査値等の薬物治療に必要な客観的情報の収集</li>
+            <li>ウ　患者の生活状況及び意向に関する情報の聴取</li>
+            <li>エ　各服用薬剤がもたらす治療効果及び有害事象の評価</li>
+            <li>オ　解決すべき薬剤関連問題の特定及び整理</li>
+            <li>カ　服用薬剤調整後の観察計画及び対応案の立案</li>
+          </ul>
+
+          <p class="detail-text muted">
+            相当程度の保険薬局勤務年数及び極めて高度な水準の専門性を有する薬剤師であって、ポリファーマシー対策に関し、<br>
+            十分な時間の研修を受講したものに限り実施可能
+          </p>
+
+          <div class="refs" data-id="A09">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card new" data-kind="new" data-target="外来" data-title="バイオ後続品調剤体制加算" data-id="A10">
+      <div class="row-top">
+        <div>
+          <div class="title">バイオ後続品調剤体制加算　50点</div>
+          <div class="badges"><span class="badge">バイオ後続品の使用促進</span></div>
+          <div class="tags">
+            <span class="tag new">新設</span>
+            <span class="tag target">外来</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【バイオ後続品の使用促進】</li>
+            <li>バイオ医薬品の適切な保管・説明体制を整備した薬局において、バイオ後続品（インスリン製剤を除く）を調剤した場合に算定する。</li>
+          </ul>
+          <div class="refs" data-id="A10">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card change" data-kind="change" data-target="外来" data-title="吸入薬指導加算" data-id="A11">
+      <div class="row-top">
+        <div>
+          <div class="title">吸入薬指導加算</div>
+          <div class="badges"><span class="badge">対象疾患の拡大</span></div>
+          <div class="tags">
+            <span class="tag change">要件変更</span>
+            <span class="tag target">外来</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【対象疾患の拡大】</li>
+            <li>対象拡大：従来は喘息・COPD等の慢性疾患に限られていたが、「インフルエンザウイルス感染症」の患者に対する吸入指導も算定対象となる。</li>
+            <li>要件：文書及び練習用吸入器を用いた指導、医師への情報提供等は継続。インフルエンザウイルス感染症に対して吸入薬を用いる患者の場合は、保険薬剤師による看視の下、吸入させること</li>
+          </ul>
+          <div class="refs" data-id="A11">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card new" data-kind="new" data-target="外来" data-title="かかりつけ薬剤師フォローアップ加算" data-id="A12">
+      <div class="row-top">
+        <div>
+          <div class="title">かかりつけ薬剤師フォローアップ加算　50点</div>
+          <div class="badges"><span class="badge">かかりつけ薬剤師の継続的な服薬指導</span></div>
+          <div class="tags">
+            <span class="tag new">新設</span>
+            <span class="tag target">外来</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【かかりつけ薬剤師の継続的な服薬指導】</li>
+            <li>＜算定要件＞</li>
+            <li>外来服薬支援料１、服用薬剤調整支援料１・２、調剤時残薬調整加算、薬学的有害事象等防止加算を算定していること。</li>
+            <li>かかりつけ薬剤師が電話等により、服薬状況や残薬状況等の継続的な確認及び必要な指導等を実施した場合に算定。</li>
+          </ul>
+          <div class="refs" data-id="A12">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card new" data-kind="new" data-target="外来" data-title="かかりつけ薬剤師訪問加算" data-id="A13">
+      <div class="row-top">
+        <div>
+          <div class="title">かかりつけ薬剤師訪問加算　230点</div>
+          <div class="badges"><span class="badge">かかりつけ薬剤師の継続的な服薬指導</span></div>
+          <div class="tags">
+            <span class="tag new">新設</span>
+            <span class="tag target">外来</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【かかりつけ薬剤師による残薬解消実施を評価】</li>
+            <li>＜算定要件＞（6月に1回）</li>
+            <li>外来服薬支援料１、施設連携加算、在宅患者訪問薬剤管理指導料、服薬情報等提供料、居宅療養管理指導費又は介護予防居宅療養管理指導費を算定している患者については、算定できない。</li>
+            <li>かかりつけ薬剤師が患家に訪問して、服用薬の服薬管理、残薬状況の確認等を行い、その結果を保険医療機関に情報提供した場合
+</li>
+          </ul>
+          <div class="refs" data-id="A13">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card change" data-kind="change" data-target="在宅" data-title="在宅患者訪問薬剤管理指導料" data-id="A14">
+      <div class="row-top">
+        <div>
+          <div class="title">在宅患者訪問薬剤管理指導料</div>
+          <div class="badges"><span class="badge">訪問間隔ルールの緩和</span></div>
+          <div class="tags">
+            <span class="tag change">要件変更</span>
+            <span class="tag target">在宅</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【訪問間隔ルールの緩和】</li>
+            <li>制限撤廃：同一患者に月2回以上算定する場合の「算定する日の間隔は6日以上とする」という規定が廃止され、週1回算定可能となる。</li>
+            <li>要件追加：夜間・休日の連絡先（連携薬局含む）を文書で交付することが要件化される。</li>
+          </ul>
+          <div class="refs" data-id="A14">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card change" data-kind="change" data-target="在宅" data-title="在宅薬学総合体制加算" data-id="A15">
+      <div class="row-top">
+        <div>
+          <div class="title">在宅薬学総合体制加算</div>
+          <div class="badges"><span class="badge">要件の厳格化・実績重視</span></div>
+          <div class="tags">
+            <span class="tag change">要件変更</span>
+            <span class="tag target">在宅</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【要件の厳格化・実績重視】</li>
+            <li>加算2の変更：「無菌製剤処理設備（無菌室等）」の設置義務が廃止される代わりに、麻薬調剤、無菌製剤処理の実績、常勤換算薬剤師数、単一建物診療患者1人の訪問実績などが厳格化・追加される。</li>
+          </ul>
+          <div class="refs" data-id="A15">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card new" data-kind="new" data-target="在宅" data-title="訪問薬剤管理医師同時指導料" data-id="A16">
+      <div class="row-top">
+        <div>
+          <div class="title">訪問薬剤管理医師同時指導料　150点</div>
+          <div class="badges"><span class="badge">医師との同行訪問(6月に1回)</span></div>
+          <div class="tags">
+            <span class="tag new">新設</span>
+            <span class="tag target">在宅</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【医師との同行訪問】</li>
+            <li>在宅患者訪問薬剤管理指導料等を算定する在宅患者</li>
+            <li>（単一建物診療患者が１人の場合）</li>
+            <li>訪問診療を行う医師と同時に患家を訪問し、薬学的管理および指導を行った場合に、6月に1回に限り算定する。</li>
+          </ul>
+          <div class="refs" data-id="A16">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card new" data-kind="new" data-target="在宅" data-title="複数名薬剤管理指導訪問料" data-id="A17">
+      <div class="row-top">
+        <div>
+          <div class="title">複数名薬剤管理指導訪問料　300点</div>
+          <div class="badges"><span class="badge">複数名での訪問(6月に1回)</span></div>
+          <div class="tags">
+            <span class="tag new">新設</span>
+            <span class="tag target">在宅</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【複数名での訪問】</li>
+            <li>通院困難で、医師が複数名訪問の必要性を認めた患者</li>
+            <li>（行動面の運動興奮等がある場合）</li>
+            <li>単一建物診療患者が１人の場合</li>
+            <li>患者の同意を得て、薬局等の職員（薬剤師以外も含む）と複数名で訪問し、指導を行った場合に算定する。</li>
+          </ul>
+          <div class="refs" data-id="A17">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card change" data-kind="change" data-target="在宅" data-title="無菌製剤処理加算" data-id="A18">
+      <div class="row-top">
+        <div>
+          <div class="title">無菌製剤処理加算</div>
+          <div class="badges"><span class="badge">対象年齢の拡大</span></div>
+          <div class="tags">
+            <span class="tag change">要件変更</span>
+            <span class="tag target">在宅</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>詳細を表示</summary>
+        <div class="detail">
+          <ul class="detail-list">
+            <li>【対象年齢の拡大】</li>
+            <li>対象拡大：小児の加算対象年齢が、現行の「6歳未満」から「15歳未満」に引き上げられる。</li>
+          </ul>
+          <div class="refs" data-id="A18">
+            <div class="refs-title">参照先</div>
+            <ul class="refs-list"><li class="small">（リンク未設定）</li></ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div id="noResults" class="no-results hidden">
+      該当する項目がありません。検索語や絞り込み条件を見直してください。
+    </div>
+
+  </div>
+<script>
+const linksById = {
+  "A01": [
+    { label: "調剤管理料について", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=43" }
+  ],
+  "A02": [
+    { label: "かかりつけ薬剤師に対する評価の見直し", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=32" }
+  ],
+  "A03": [
+    { label: "調剤物価対応料", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=9" }
+  ],
+  "A04": [
+    { label: "医療ＤＸ推進体制整備加算等の見直し", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=28" }
+  ],
+  "A05": [
+    { label: "地域支援体制加算の見直し", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=22" }
+  ],
+  "A06": [
+    { label: "調剤時残薬調整加算", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=44" }
+  ],
+  "A07": [
+    { label: "薬学的有害事象等防止加算", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=45" }
+  ],
+  "A08": [
+    { label: "バイオ後続品使用促進に係る服薬指導の評価", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=37" }
+  ],
+  "A09": [
+    { label: "服用薬剤調整支援料２の見直し", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=34" }
+  ],
+  "A10": [
+    { label: "バイオ後続品調剤体制加算について", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=27" }
+  ],
+  "A11": [
+    { label: "吸入薬指導加算について", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=36" }
+  ],
+  "A12": [
+    { label: "かかりつけ薬剤師フォローアップの評価の新設", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=33" }
+  ],
+  "A13": [
+    { label: "かかりつけ薬剤師訪問加算", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=33" }
+  ],
+  "A14": [
+    { label: "訪問薬剤管理指導の円滑な実施に向けた見直し", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=39" }
+  ],
+  "A15": [
+    { label: "在宅薬学総合体制加算について", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=24" }
+  ],
+  "A16": [
+    { label: "訪問薬剤管理医師同時指導料", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=40" }
+  ],
+  "A17": [
+    { label: "複数名薬剤管理指導訪問料", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=41" }
+  ],
+  "A18": [
+    { label: "無菌製剤処理加算の見直し", url: "https://www.mhlw.go.jp/content/12400000/001717704.pdf#page=48" }
+  ]
+};
+
+function normalizeText(value) {
+  return (value || "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/\s+/g, "");
+}
+
+function renderRefs() {
+  document.querySelectorAll(".refs[data-id]").forEach(el => {
+    const id = el.dataset.id;
+    const links = linksById[id] || [];
+    const ul = el.querySelector(".refs-list");
+    if (!ul) return;
+
+    if (!links.length) {
+      ul.innerHTML = '<li class="small">（リンク未設定）</li>';
+      return;
+    }
+
+    ul.innerHTML = "";
+    links.forEach(link => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = link.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = link.label;
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+  });
+}
+
+function applyFilters() {
+  const q = normalizeText(document.getElementById("q").value);
+  const fk = document.getElementById("fKind").value;
+  const ft = document.getElementById("fTarget").value;
+
+  const cards = document.querySelectorAll("#list .card");
+  let visibleCount = 0;
+
+  cards.forEach(card => {
+    const kind = card.dataset.kind || "";
+    const target = card.dataset.target || "";
+    const title = card.dataset.title || "";
+    const text = card.textContent || "";
+
+    const haystack = normalizeText([title, target, kind, text].join(" "));
+    const okQ = !q || haystack.includes(q);
+    const okK = !fk || kind === fk;
+    const okT = !ft || target === ft;
+    const visible = okQ && okK && okT;
+
+    card.classList.toggle("hidden", !visible);
+    if (visible) visibleCount++;
   });
 
-  const cl=document.getElementById('catList');
-  const allCat=document.createElement('div');
-  allCat.className='side-item active';
-  allCat.innerHTML=`<span>すべて</span><span class="n"></span>`;
-  allCat.onclick=()=>{activeCat=null;[...cl.children].forEach(x=>x.classList.remove('active'));allCat.classList.add('active');render();};
-  cl.appendChild(allCat);
-  cats.forEach(v=>{
-    const cnt=ALL.filter(r=>r.category===v).length;
-    const it=document.createElement('div');it.className='side-item';
-    it.innerHTML=`<span><span class="dot tone-${toneFor(v)}"></span>${v}</span><span class="n">${cnt}</span>`;
-    it.onclick=()=>{activeCat=v;[...cl.children].forEach(x=>x.classList.remove('active'));it.classList.add('active');render();};
-    cl.appendChild(it);
+  const noResults = document.getElementById("noResults");
+  noResults.classList.toggle("hidden", visibleCount !== 0);
+
+  const resultInfo = document.getElementById("resultInfo");
+  resultInfo.textContent = `表示件数：${visibleCount}件`;
+}
+
+document.getElementById("q").addEventListener("input", applyFilters);
+document.getElementById("fKind").addEventListener("change", applyFilters);
+document.getElementById("fTarget").addEventListener("change", applyFilters);
+
+// カードの右上に「新」「改」の印を追加
+function addStamps() {
+  document.querySelectorAll("#list .card").forEach(card => {
+    const isNew = card.classList.contains("new");
+    const stamp = document.createElement("div");
+    stamp.className = "stamp " + (isNew ? "stamp-new" : "stamp-change");
+    stamp.textContent = isNew ? "新" : "改";
+    card.appendChild(stamp);
   });
 }
-fetch('qa.json').then(r=>r.json()).then(d=>{ALL=d;buildFacets();render();});
-document.getElementById('q').addEventListener('input',render);
 
-// ダークモード切り替え(手動指定はlocalStorageに保存。未指定時はOS設定に追従)
-const themeBtn=document.getElementById('themeToggle');
-function systemPrefersDark(){
-  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+// 「◯◯点」という点数表記を強調表示する
+function highlightPoints(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue || !/\d[\d,]*\s*点/.test(node.nodeValue)) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      const parent = node.parentElement;
+      if (parent && (parent.closest("script") || parent.closest("style") || parent.classList.contains("pt"))) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+
+  const nodes = [];
+  let n;
+  while ((n = walker.nextNode())) nodes.push(n);
+
+  nodes.forEach(node => {
+    const text = node.nodeValue;
+    const re = /(\d[\d,]*)(\s*)(点)/g;
+    let last = 0, m;
+    const frag = document.createDocumentFragment();
+    let matched = false;
+
+    while ((m = re.exec(text))) {
+      matched = true;
+      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      const span = document.createElement("span");
+      span.className = "pt";
+      span.textContent = m[0];
+      frag.appendChild(span);
+      last = re.lastIndex;
+    }
+
+    if (!matched) return;
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  });
 }
-function currentIsDark(){
-  const saved=localStorage.getItem('gikai_theme');
-  if(saved==='dark') return true;
-  if(saved==='light') return false;
-  return systemPrefersDark();
-}
-function applyTheme(){
-  const saved=localStorage.getItem('gikai_theme');
-  if(saved==='dark'){document.documentElement.setAttribute('data-theme','dark');}
-  else if(saved==='light'){document.documentElement.setAttribute('data-theme','light');}
-  else{document.documentElement.removeAttribute('data-theme');}
-  themeBtn.textContent=currentIsDark()?'ライトモード':'ダークモード';
-}
-themeBtn.addEventListener('click',()=>{
-  localStorage.setItem('gikai_theme', currentIsDark()?'light':'dark');
-  applyTheme();
-});
-try{ applyTheme(); }catch(e){ themeBtn.textContent='ダークモード'; }
+
+renderRefs();
+applyFilters();
+addStamps();
+highlightPoints(document.getElementById("list"));
+</script>
+</div>
+
+<script>
+(function () {
+  var body = document.body;
+  var headerCopy = {
+    material: "検索・区分・対象で絞り込んで、変更点を見やすく整理しました。",
+    apple:    "検索・区分・対象で絞り込んで、変更点をすっきり確認できます。"
+  };
+
+  function applyTheme(theme) {
+    body.setAttribute('data-theme', theme);
+    document.querySelectorAll('.theme-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.themeChoice === theme);
+    });
+    var sub = document.querySelector('.sub');
+    if (sub && headerCopy[theme]) sub.textContent = headerCopy[theme];
+    try { localStorage.setItem('kaitei-theme-v2', theme); } catch (e) {}
+  }
+
+  function applyMode(mode) {
+    body.setAttribute('data-mode', mode);
+    var toggle = document.getElementById('modeToggle');
+    var isDark = mode === 'dark';
+    toggle.setAttribute('aria-checked', isDark ? 'true' : 'false');
+    toggle.querySelector('.mode-switch-icon').textContent = isDark ? '🌙' : '☀️';
+    toggle.querySelector('.mode-switch-text').textContent = isDark ? 'ダーク' : 'ライト';
+    try { localStorage.setItem('kaitei-mode-v2', mode); } catch (e) {}
+  }
+
+  document.querySelectorAll('.theme-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () { applyTheme(btn.dataset.themeChoice); });
+  });
+  document.getElementById('modeToggle').addEventListener('click', function () {
+    var current = body.getAttribute('data-mode');
+    applyMode(current === 'dark' ? 'light' : 'dark');
+  });
+
+  var savedTheme = 'material';
+  var savedMode = 'light';
+  try {
+    savedTheme = localStorage.getItem('kaitei-theme-v2') || 'material';
+    savedMode = localStorage.getItem('kaitei-mode-v2') || 'light';
+  } catch (e) {}
+
+  applyTheme(savedTheme);
+  applyMode(savedMode);
+
+  function wireFilterRow(containerId, selectId) {
+    var container = document.getElementById(containerId);
+    var select = document.getElementById(selectId);
+    container.querySelectorAll('.filter-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        container.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        select.value = btn.dataset.val;
+        applyFilters();
+      });
+    });
+  }
+  wireFilterRow('kindFilter', 'fKind');
+  wireFilterRow('targetFilter', 'fTarget');
+})();
 </script>
 </body>
 </html>
